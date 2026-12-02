@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reference — OpenOv AI</title>
-<meta name="description" content="Everything with a name, in tables: the openovai and ovai commands and exit codes, the instance directory file by file, the keys of openovai.json, the nineteen tools and their arguments, the server events, the seeded permission rules, the columns of runtime.log, the plugin contract, and what it needs.">
+<meta name="description" content="Everything with a name, in tables: the openovai and ovai commands and exit codes, the instance directory file by file, the keys of openovai.json, the twenty-two tools and their arguments, the server events, the seeded permission rules, the columns of runtime.log, the plugin contract, and what it needs.">
 <link rel="canonical" href="https://openov.ai/reference/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://openov.ai/reference/">
@@ -52,7 +52,7 @@
     <h1>Reference</h1>
     <p class="lead">
       Everything with a name, in tables. The two commands, the instance directory, the configuration
-      keys, the nineteen tools and what they take, the events a session receives, the rules an
+      keys, the twenty-two tools and what they take, the events a session receives, the rules an
       instance is born with, the log, the plugin contract, and what it needs to run.
     </p>
     <p>
@@ -111,10 +111,13 @@
           <tr><td><code>ovai start</code></td><td>starts the server in the background and prints a one-time link to the page at <code>http://127.0.0.1:&lt;port&gt;</code>, good once and for ten minutes, and, under <code>Claude Code variables (values masked):</code>, one line per Claude Code variable sorted by name: <code>(removed)</code>, <code>(overridden: &lt;value&gt;)</code>, <code>(overridden)</code> or <code>(passed on)</code> for one found in the shell, and the value alone for one ovai sets that the shell had not; a taken port is named with the process holding it; a server already running is reported and left alone. The server and every seat it starts drop what Claude Code put on the session it was typed in &mdash; its id, pid, entry point, effort, messaging socket and token &mdash; and the shell's <code>PWD</code> and <code>OLDPWD</code></td></tr>
           <tr><td><code>ovai url</code></td><td>a new one-time link to the running page, for another browser; it replaces the link before it, so at most one is ever pending; <code>not running</code> when there is no server</td></tr>
           <tr><td><code>ovai stop</code></td><td>parks the room &mdash; every Worker is closed and the Leader writes its desk and stops, with <code>park.timeout</code> as the deadline &mdash; then closes the server; it waits for the sessions and nothing else, and anything else a seat left running is named with one line that ends all of them; <code>not running</code> is not a failure. <code>kill</code> or <code>kill -HUP</code> of the server's pid reach the same handler</td></tr>
-          <tr><td><code>ovai restart</code></td><td>stop, then start; prints the new address. The power button on the Leader's head does the same from the page</td></tr>
+          <tr><td><code>ovai restart</code></td><td>stop, then start; prints the new address. Restart in the Leader's settings sheet does the same from the page</td></tr>
           <tr><td><code>ovai run &lt;name&gt; -- &lt;command&gt;</code></td><td>typed in a seat's shell: starts a long run that outlives the session and the server, in <code>desks/&lt;Name&gt;/runs/&lt;name&gt;/</code> with its command, its <code>log</code> and how it ended; the seat that started it is told when it ends, or the Leader when that seat is not running. The same name again after it ended starts it again, appending to its log. At most <code>runs.most</code> going per seat, each stopped after <code>runs.hours</code>; a reboot ends a run, and it is told as lost</td></tr>
           <tr><td><code>ovai run --stop &lt;name&gt;</code></td><td>stops a run; <code>&lt;seat&gt;/&lt;name&gt;</code> from a terminal that is no seat's</td></tr>
           <tr><td><code>ovai runs</code></td><td>the runs of this seat, or of every seat from a terminal: where each stands</td></tr>
+          <tr><td><code>ovai peer</code></td><td>the <a href="/how-it-works/#peers">peers</a>, who is paired, blocked and until when, and the listener; works with the server running or not</td></tr>
+          <tr><td><code>ovai peer block &lt;name&gt;</code>, <code>ovai peer remove &lt;name&gt;</code></td><td>blocks a peer at once, and a running server ends its connections; removes a peer and what waits for it. Nothing in a terminal widens a peer</td></tr>
+          <tr><td><code>ovai peer renew</code></td><td>with the server stopped: a new key and certificate for this instance, which last a year; every peer pairs again</td></tr>
           <tr><td><code>ovai plugin &lt;name&gt;</code></td><td>writes <code>plugins/&lt;name&gt;.mjs</code> from the scaffold; refuses a name a tool cannot have, a built-in name, and a name whose file is already there</td></tr>
           <tr><td><code>ovai login</code></td><td>under <code>--auth login</code>, opens a browser once and keeps the credential inside the instance; refuses under <code>inherit</code> and says so</td></tr>
           <tr><td><code>ovai claude</code></td><td><code>open Claude Code on this instance, to reach its own commands</code>: a real Claude Code session on the instance's own configuration, at your terminal, so <code>/mcp</code>, <code>/plugin</code> and whatever Claude Code gains next write this instance's account rather than yours. Not a seat: no desk, no name in the room, no way to speak to anybody here, and every question it has it asks you. Quit it when you are done; a seat reads its configuration when it starts, so <code>ovai restart</code> is what makes a change live for the people working here</td></tr>
@@ -145,7 +148,8 @@
           <tr><td><code>bin/ovai</code></td><td>the product</td><td>the one command</td></tr>
           <tr><td><code>lib/</code></td><td>the product</td><td>everything else the release ships, its version in <code>lib/VERSION</code> and the runtimes it pins in <code>lib/RUNTIME</code>; replaced whole on update</td></tr>
           <tr><td><code>openovai.json</code></td><td>the instance</td><td>its description of itself; <a href="#json">the keys</a></td></tr>
-          <tr><td><code>instructions.json</code></td><td>the instance</td><td>the settings document every session is started with: the instruction files above the instance it is not to read; written at every start</td></tr>
+          <tr><td><code>peers.json</code>, <code>peers/</code></td><td>the instance</td><td>the <a href="/how-it-works/#peers">peers</a>: the table of grants and the listener, and what each peer holds &mdash; the instance's key and certificate, the tokens, the queues; changed only through the Leader or <code>ovai peer</code></td></tr>
+          <tr><td><code>instructions.json</code></td><td>the instance</td><td>the settings document every session is started with: the instruction files above the instance it is not to read, and Claude Code's automatic compaction off (<code>autoCompactEnabled: false</code>); written at every start</td></tr>
           <tr><td><code>runtime.json</code></td><td>the instance</td><td>the running server: url, pid, since</td></tr>
           <tr><td><code>runtime.log</code></td><td>the instance</td><td>what the server said, one row per line, every run appended; <a href="#log">the columns</a></td></tr>
           <tr><td><code>page-session</code>, <code>page-link</code></td><td>the instance</td><td>the page's two keys: the one a signed-in browser's cookie carries, made at the first start and kept, and the pending one-time link, deleted when it is used; delete <code>page-session</code> to sign every browser out. Refused to the Read tool and the tools that write files in a new instance, and to the file view at any depth</td></tr>
@@ -190,7 +194,8 @@
           <tr><td><code>desk</code></td><td><code>{ "limit": 131072 }</code> &mdash; bytes; a desk file past it is saved whole beside itself and its seat told once</td></tr>
           <tr><td><code>update</code></td><td><code>{ "check": true }</code> &mdash; ask GitHub once a day for a newer release; <code>false</code> for an instance that is offline or must not reach GitHub</td></tr>
           <tr><td><code>runs</code></td><td><code>{ "most": 8, "hours": 24 }</code> &mdash; long runs going per seat, and hours before a run is stopped</td></tr>
-          <tr><td><code>voice</code></td><td><code>{ "on": false, "language": "en" }</code> &mdash; the Leader's <a href="/how-it-works/#voice">voice input</a>, and the Whisper language code it listens for</td></tr>
+          <tr><td><code>voice</code></td><td><code>{ "on": false, "language": "en", "speak": false, "speakVoice": "af_heart" }</code> &mdash; the Leader's <a href="/how-it-works/#voice">dictation</a> and the Whisper language code it listens for, then <a href="/how-it-works/#voice-mode">voice mode</a> and the Kokoro voice its summaries are said in</td></tr>
+          <tr><td><code>outputStyle</code></td><td><code>{ "leader": null }</code> &mdash; one of Claude Code's output styles for the Leader, <code>default</code>, <code>Proactive</code>, <code>Concise</code>, <code>Explanatory</code> or <code>Learning</code>, from its next turn with no restart; <code>null</code> hands it none, and the person's own Claude Code settings decide</td></tr>
         </tbody>
       </table>
     </div>
@@ -259,11 +264,11 @@ wrote &lt;seat&gt; - queue x2 (#41..#42: message, user), 0 waiting, after typing
   </section>
 
   <section class="wrap prose">
-    <h2 id="tools">The nineteen tools</h2>
+    <h2 id="tools">The twenty-two tools</h2>
     <p>
       Served over <code>POST /mcp/&lt;secret&gt;</code>, one secret per process, and named
       <code>mcp__openovai__&lt;tool&gt;</code> to the session. Six go to every seat, one is the
-      Workers' and twelve are the Leader's; a seat asking for one that is not its own is refused in
+      Workers' and fifteen are the Leader's; a seat asking for one that is not its own is refused in
       words.
     </p>
     <div class="table">
@@ -277,6 +282,7 @@ wrote &lt;seat&gt; - queue x2 (#41..#42: message, user), 0 waiting, after typing
           <tr><td><code>write_desk</code></td><td>everyone</td><td><code>title</code> (one line, up to 120 characters), <code>status</code> (one line, up to 80, no <code>|</code>); both required; writes the header line alone, and the body below it is edited in place</td><td>an empty title or status, a newline in either, a <code>|</code> in status, any other key</td></tr>
           <tr><td><code>diff</code></td><td>everyone</td><td><code>repository</code> (a path from the instance directory), <code>from</code> (the old side: a commit id, a tag or a branch), <code>to</code> (the new side, as <code>from</code>, or <code>worktree</code> for the working tree with its uncommitted and untracked files); all required; captures both sides of every file that differs and answers with the <code>/diff/&lt;id&gt;</code> link, kept 24 hours under <code>temp/diffs/</code></td><td>a path that is not a directory inside the instance, not in a git repository, or whose repository or git directory is outside the instance; a directory the file view never shows; a revision that is not a commit or starts with <code>-</code>; more than 1000 files differ</td></tr>
           <tr><td><code>done</code></td><td>Worker</td><td><code>note</code> (one line, up to 200 characters, optional); the Leader is told with a <code>done</code> event and decides whether the Worker stops; it ends nothing, and the report still goes as a message</td><td>a note of more than one line or 200 characters; the Leader calling it</td></tr>
+          <tr><td><code>tell_user</code></td><td>Leader</td><td><code>text</code> (required: the message in Markdown, a row on the Leader's panel word for word), <code>spoken</code> (only in a turn marked <code>speak="true"</code>: one to four short sentences the page reads aloud with the text, never shown)</td><td>a Worker; no session running for the caller; a <code>text</code> with no words in it, since a spoken part never goes alone; a <code>text</code> that ends in a <code>&lt;spoken&gt;</code> block</td></tr>
           <tr><td><code>confirm_status</code></td><td>Leader</td><td>none; reads <code>desks/&lt;Leader&gt;/STATUS.md</code> as it stands at the call and shows it on the Leader's panel, stamped with the time of the call, until the next call; an edit not confirmed shows nothing</td><td>no <code>STATUS.md</code>, or an empty one; a Worker calling it</td></tr>
           <tr><td><code>restart_session</code></td><td>Leader</td><td>none; ends the Leader's own process and starts a successor on its desk</td><td>the desk was not written since the event that asked, or since the turn began; a Worker calling it</td></tr>
           <tr><td><code>stop_session</code></td><td>Leader</td><td>none; ends the Leader's own process</td><td>the same</td></tr>
@@ -288,7 +294,9 @@ wrote &lt;seat&gt; - queue x2 (#41..#42: message, user), 0 waiting, after typing
           <tr><td><code>permission</code></td><td>Leader</td><td><code>rule</code> (as Claude Code's reference spells it: <code>Bash(word:*)</code>, <code>Bash(the whole command)</code>, <code>Edit(/dir/**)</code>, <code>Read(/dir/**)</code>, <code>Edit(/dir/file)</code> or <code>Read(/dir/file)</code> for one file, <code>Read(//dir/**)</code>, <code>WebFetch(domain:host)</code>, <code>WebSearch</code>, <code>mcp__server__tool</code>, <code>Agent(Name)</code>, or a bare tool name), <code>why</code> (what the User reads beside it); with neither, answers what the instance holds and what is pending; a rule already held comes on a popup that says where it stands now, and the press moves it</td><td>a rule Claude Code would not read; a rule already asked on the panel; no <code>why</code>; moving one of the rules that keep the file tools away from the instance's own settings, login and page keys</td></tr>
           <tr><td><code>remove_rule</code></td><td>Leader</td><td><code>rule</code> (exactly as the settings hold it), <code>why</code> (what the User reads beside it); a popup with Remove and Keep, the list holding it and its line in <code>.claude/allowed.md</code></td><td>a rule in none of the lists; a rule already asked on the panel; no <code>why</code>; one of the rules that keep the file tools away from the instance's own settings, login and page keys</td></tr>
           <tr><td><code>settings</code></td><td>Leader</td><td><code>change</code> (optional): each setting, named as the <code>config</code> event names it (<code>idle.force</code>, <code>desk.limit</code>, <code>quota.5h</code>, <code>models.worker</code>), to its new value, or to <code>null</code> for its default. <code>openovai.json</code> is written whole in one step and the change applies at once, a model from each seat's next start; no <code>config</code> event follows. Left out: every setting as the server holds it</td><td>a value its key does not take; a Worker calling it</td></tr>
-          <tr><td><code>wake</code></td><td>Leader</td><td><code>at</code>: <code>hh:mm</code> for its next coming, <code>YYYY-MM-DD hh:mm</code>, or a window's key (<code>5h</code>, <code>7d</code>) for its reset; <code>why</code>, 60 characters or fewer, what the Leader is woken with and its bottom line shows; <code>cancel</code> (boolean) takes it back. One at a time: a new call replaces it, and a park or a server stop forgets it; at the time the server starts the Leader, or tells it when it is running</td><td>a Worker calling it</td></tr>
+          <tr><td><code>wake</code></td><td>Leader</td><td><code>at</code>: <code>hh:mm</code> for its next coming, <code>YYYY-MM-DD hh:mm</code>, or a window's key (<code>5h</code>, <code>7d</code>) for its reset; <code>why</code>, 60 characters or fewer, what the Leader is woken with and its bottom line shows; <code>cancel</code> (boolean) takes it back. One at a time: a new call replaces it, and a park or a server stop forgets it; at the time, on its minute, the server starts the Leader, or tells it when it is running</td><td>a Worker calling it</td></tr>
+          <tr><td><code>peer</code></td><td>Leader</td><td>none: lists the listener and every peer. <code>listen</code> (<code>127.0.0.1</code> or one of this machine's IPv4 addresses: a card to turn the listener on there; <code>null</code> turns it off at once); <code>pair</code> (<code>"open"</code> with <code>from</code>, the client's IP address, and <code>as</code>: a two-minute pairing window; <code>{ address, port }</code> with <code>as</code>: dial another ovai, a card with six digits); <code>name</code> with <code>block</code> (true blocks at once, false asks you to unblock), <code>remove</code> (true, at once) or <code>change</code> (<code>wake</code>: <code>no</code>, <code>yes</code>, <code>parked</code>; <code>in</code> and <code>out</code> limits; for a dialled ovai <code>address</code> and <code>port</code>); <code>why</code>, what you read on the card. A change that only narrows applies at once, one that widens is a card</td><td>a Worker; <code>as</code> not 1&ndash;32 of <code>a-z</code>, <code>0-9</code> and <code>-</code>; a listener on a wildcard, a name, an address not this machine's, or a network with no gateway; more than 3 pairing windows an hour</td></tr>
+          <tr><td><code>peer_send</code></td><td>Leader</td><td><code>to</code> (the peer's name here), <code>text</code>; no card, pairing was the grant. A client collects it; an ovai this instance dials is sent it now, and the answer says whether its Leader has it (<code>delivered</code>) or it waits there (<code>waiting</code>). Every send is a row on the Leader's panel</td><td>a Worker; an unknown or blocked peer; an ended pairing; a text over the peer's size or hourly limit; a text that holds one of this instance's secrets (its peer key, a peer token, the page key, a sign-in link, a session's secret)</td></tr>
         </tbody>
       </table>
     </div>
@@ -309,7 +317,7 @@ wrote &lt;seat&gt; - queue x2 (#41..#42: message, user), 0 waiting, after typing
     <p>
       A frame the server sets itself, <code>&lt;server-event type="&hellip;"&gt;</code>, queued like a
       turn and ahead of the rest when it has to be. Nothing inside a message can pose as one. There
-      are twenty-two.
+      are twenty-four.
     </p>
     <div class="table">
       <table>
@@ -326,7 +334,9 @@ wrote &lt;seat&gt; - queue x2 (#41..#42: message, user), 0 waiting, after typing
           <tr><td><code>park</code></td><td><code>interrupted="true"</code> when the turn was stopped for it</td><td>the Leader, from <code>ovai stop</code> or a signal</td><td><code>write_desk</code>, <code>stop_session</code>, by the deadline</td></tr>
           <tr><td><code>closing</code></td><td><code>why</code> (<code>stop</code> | <code>restart</code> | <code>idle</code> | <code>quota</code> | <code>park</code>); for a spent window also <code>window</code> and <code>resets</code>; <code>interrupted="true"</code> when the turn was cut for it; <code>deadline</code> in seconds when it has one</td><td>a Worker, from <code>stop_worker</code>, <code>restart_worker</code>, <code>park</code>, at 55 minutes idle, and when its window is spent. Read at the start of a turn of its own, never into one under way</td><td>writes its desk with <code>write_desk</code> as the last thing in that turn; the session ends when the turn is over. With no desk by the deadline &mdash; counted from the turn that read it, and never cutting a turn &mdash; it ends with the desk as last written: 5 minutes for idle and a spent window, the park's own for a park. A later message does not take a close back; a word to a Worker closed for idling does. A close whose turn the service refuses ends at once</td></tr>
           <tr><td><code>done</code></td><td><code>who</code>; the note, when there is one, is the body</td><td>the Leader, when a Worker calls <code>done</code></td><td>gives the Worker the next thing, or <code>stop_worker</code> when nothing more is wanted</td></tr>
-          <tr><td><code>unanswered</code></td><td>none; the body names the time of the User's line</td><td>the Leader, at once, when it read what the User typed and ended the turn with no words on its panel: nothing, only <code>&lt;noop/&gt;</code>, or only calls. Once per such turn, and never after a turn that read one, a turn that failed or one the page stopped</td><td>answers that line in words</td></tr>
+          <tr><td><code>unanswered</code></td><td>none; the body names the time of the User's line</td><td>the Leader, at once, when it read what the User typed and ended the turn with no words on its panel: nothing, only <code>&lt;noop/&gt;</code>, or only calls other than <code>tell_user</code>. Once per such turn, and never after a turn that read one, a turn that failed or one the page stopped</td><td>answers that line with <code>tell_user</code></td></tr>
+          <tr><td><code>summarized</code></td><td>none; the body quotes the summary</td><td>the Leader, after a turn whose words before a call reached its panel only as Claude's service's short summary of them</td><td>sends with <code>tell_user</code> whatever of them the User should read whole, or answers <code>&lt;noop/&gt;</code></td></tr>
+          <tr><td><code>unspoken</code></td><td>none; the body names the time</td><td>the Leader, after a voice-mode turn that answered the User and said none of it aloud</td><td>sends, with one <code>tell_user</code>, what the User should hear of that answer</td></tr>
           <tr><td><code>died</code></td><td><code>who</code>; the service's words are the body</td><td>the Leader, when the service refused a turn of a Worker that has worked before; once, and not again until the Worker has answered a turn</td><td>the Worker keeps running; a failure that passes goes away at the next message, one that stays is the User's to hear</td></tr>
           <tr><td><code>admin-closed</code></td><td><code>ended</code>, <code>changed</code> (how many of the configuration files the session watched changed); the body names those files and what moved in them &mdash; marketplaces, plugins, skills, MCP servers, connectors, each permission rule (masked), and any other settings key by name &mdash; and nothing of what the files hold</td><td>the Leader, within one 5-second tick of an <code>ovai claude</code> session ending while the server runs, or at the server's next start when it was not running</td><td>told, not asked; nothing waits on it. Reads what matters before handing work out: a permission rule that moved changes what a Worker may do, at its next call; the rest reaches the seats at <code>ovai restart</code>. The telling is the server's, never the admin session's</td></tr>
           <tr><td><code>checkpoint</code></td><td><code>calls</code>; to the Leader also <code>who</code></td><td>a Worker, once it has made the number of tool calls the Leader set on its order with <code>checkpoint</code>; the Leader at the same moment</td><td>the Worker reports to the Leader where the work stands, done or not, what is left and how many more calls it expects, then carries on unless told otherwise; the Leader is told, not asked</td></tr>
@@ -362,7 +372,7 @@ wrote &lt;seat&gt; - queue x2 (#41..#42: message, user), 0 waiting, after typing
       <table>
         <thead><tr><th>list</th><th>rule</th><th>what</th></tr></thead>
         <tbody>
-          <tr><td>allow</td><td><code>mcp__openovai</code></td><td>the tool server: the nineteen tools and every plugin</td></tr>
+          <tr><td>allow</td><td><code>mcp__openovai</code></td><td>the tool server: the twenty-two tools and every plugin</td></tr>
           <tr><td>allow</td><td><code>AskUserQuestion</code></td><td>a session asking you a question: the question is itself a popup on its panel, answered there</td></tr>
           <tr><td>allow</td><td><code>Read(/**)</code></td><td>reading any file</td></tr>
           <tr><td>allow</td><td><code>Edit(/reference/**)</code>, <code>Edit(/projects/**)</code>, <code>Edit(/temp/**)</code></td><td>writes under the three trees that are yours; <code>Edit(&hellip;)</code> governs every tool that writes a file, Write included &mdash; a <code>Write(&hellip;)</code> rule matches nothing</td></tr>
@@ -373,6 +383,7 @@ wrote &lt;seat&gt; - queue x2 (#41..#42: message, user), 0 waiting, after typing
           <tr><td>ask</td><td><code>Edit(/knowledge/common.md)</code></td><td>narrower than the allow above: the one note handed to every session at its start, while the rest of <code>knowledge/</code> stays open to write</td></tr>
           <tr><td>deny</td><td>the instance's own account files</td><td>under <code>.local/</code></td></tr>
           <tr><td>deny</td><td><code>Edit(/openovai.json)</code></td><td>the server takes the file while it runs; the Leader changes it with <code>settings</code>. An instance updated from an older version is asked for it on the Leader's panel, and until it is accepted the file stays open</td></tr>
+          <tr><td>deny</td><td><code>Read</code> and <code>Edit</code> of <code>/peers.json</code> and <code>/peers/**</code></td><td>the <a href="/how-it-works/#peers">peers</a>' table, the instance's peer key and the peers' tokens; they change only through the Leader or <code>ovai peer</code></td></tr>
           <tr><td>deny</td><td><code>git push</code>, <code>sudo</code>, <code>ssh</code></td><td>a push is yours; a refusal wins over the <code>git</code> rule that would let it through, in either mode and inside a chain of commands too</td></tr>
         </tbody>
       </table>
@@ -411,7 +422,7 @@ queued Paul - message #54, 1 waiting 2026-09-20T03:02:10.884+02:00 stopped Paul 
         <thead><tr><th>column</th><th>what</th></tr></thead>
         <tbody>
           <tr><td>moment</td><td>ISO 8601 to the millisecond with the offset of the machine's zone &mdash; the clock the page and the desks keep</td></tr>
-          <tr><td>event</td><td>one word, and the event is the level. The whole set: <code>started</code>, <code>error</code>, <code>plugins</code>, <code>parking</code>, <code>parked</code>, <code>hired</code>, <code>retired</code>, <code>called</code>, <code>tool</code>, <code>failed</code>, <code>checkpoint</code>, <code>died</code>, <code>closed</code>, <code>queued</code>, <code>wrote</code>, <code>unwritten</code>, <code>self-started</code>, <code>unpaired</code>, <code>interrupt</code>, <code>unread</code>, <code>dropped</code>, <code>redelivered</code>, <code>asked</code>, <code>answered</code>, <code>mode</code>, <code>blocked</code>, <code>restart</code>, <code>held</code>, <code>released</code>, <code>quota</code>, <code>untold</code>, <code>config</code>, <code>wake</code>, <code>run</code>, <code>stop</code>, <code>stopped</code>, <code>leftovers</code>, <code>usage</code>, <code>release</code>, <code>unopened</code>, <code>helper</code>, <code>reload</code>, <code>voice</code>, <code>runtime</code>. A row with an event outside the set is a mistake in the code and is refused there</td></tr>
+          <tr><td>event</td><td>one word, and the event is the level. The whole set: <code>started</code>, <code>error</code>, <code>plugins</code>, <code>parking</code>, <code>parked</code>, <code>hired</code>, <code>retired</code>, <code>called</code>, <code>tool</code>, <code>failed</code>, <code>checkpoint</code>, <code>died</code>, <code>closed</code>, <code>queued</code>, <code>wrote</code>, <code>unwritten</code>, <code>self-started</code>, <code>unpaired</code>, <code>interrupt</code>, <code>unread</code>, <code>dropped</code>, <code>redelivered</code>, <code>asked</code>, <code>answered</code>, <code>mode</code>, <code>blocked</code>, <code>restart</code>, <code>held</code>, <code>released</code>, <code>quota</code>, <code>untold</code>, <code>config</code>, <code>wake</code>, <code>run</code>, <code>stop</code>, <code>stopped</code>, <code>leftovers</code>, <code>usage</code>, <code>release</code>, <code>unopened</code>, <code>helper</code>, <code>reload</code>, <code>voice</code>, <code>runtime</code>, <code>style</code>, <code>peer</code>. A row with an event outside the set is a mistake in the code and is refused there</td></tr>
           <tr><td>seat</td><td>the session the row is about; <code>-</code> for the server itself</td></tr>
           <tr><td>id</td><td>the tool-use id on <code>called</code>, <code>tool</code> and <code>failed</code>, else <code>-</code>; <code>grep toolu_&hellip; runtime.log</code> is a call's whole life, and the three rows name the tool in full, as Claude Code does</td></tr>
         </tbody>
@@ -442,7 +453,9 @@ queued Paul - message #54, 1 waiting 2026-09-20T03:02:10.884+02:00 stopped Paul 
       <code>leftovers</code> says what a seat left running was ended with its session.
       <code>voice</code> says voice input was installed, or where its install or a transcription
       failed and why. <code>runtime</code> says which runtime no instance uses was removed, or why
-      the sweep kept them all.
+      the sweep kept them all. <code>style</code> says a running Leader was handed another output
+      style, or none. <code>peer</code> says where the peer listener is, or a fault its guard
+      caught, never a message's body or a secret.
     </p>
   </section>
 
@@ -464,7 +477,7 @@ queued Paul - message #54, 1 waiting 2026-09-20T03:02:10.884+02:00 stopped Paul 
         <thead><tr><th>not served when</th></tr></thead>
         <tbody>
           <tr><td>the name is not a letter followed by letters, digits and hyphens, up to 32 in all</td></tr>
-          <tr><td>the name is one of the nineteen the server serves itself</td></tr>
+          <tr><td>the name is one of the twenty-two the server serves itself</td></tr>
           <tr><td>the file does not load</td></tr>
           <tr><td>the file loads and lacks one of the three exports</td></tr>
         </tbody>
@@ -490,7 +503,7 @@ queued Paul - message #54, 1 waiting 2026-09-20T03:02:10.884+02:00 stopped Paul 
       Node.js, npm and Claude Code are not requirements: each release pins the exact versions it was
       tested with, in <code>lib/RUNTIME</code>, and the installer fetches them under
       <code>~/.local/share/openovai/</code>, per user, shared between instances, used by absolute
-      path. This release pins Node.js 24.21.0 and Claude Code 2.1.329. Nothing global, no
+      path. This release pins Node.js 24.21.0 and Claude Code 2.1.336. Nothing global, no
       <code>sudo</code>. Every server start removes the Claude Code and Node.js versions there, and
       the voice installs, that no instance of the user pins and no running process uses, one
       <code>runtime</code> row each; anything fetched within the last hour is kept. An instance

@@ -136,18 +136,28 @@
       its entry leaves the desk.
     </p>
     <p>
-      What the Leader says to you is for you: a turn with nothing in it for you is answered with
-      <code>&lt;noop/&gt;</code> and the panel shows nothing for it, and a Worker's checkpoint stays
-      between the Leader and the Worker. A message says what happened; the status says only what
-      waits. When you ask where things stand, the Leader says it in words in that reply, then
-      brings its status up to date and confirms it, and whatever it asks you to choose from is in
-      the message that asks, never in a list written earlier. A text a session writes before a call
-      is held while the turn runs: when the turn ends it is shown, as ordinary rows, only if nothing
-      else the turn wrote was, and never when the turn ends in <code>&lt;noop/&gt;</code>. The
-      first text after a line of yours or an urgent message came in during the turn shows at once.
-      An answer is words in the reply, written once, as the turn's last text after its calls,
-      never before them and never only thinking or the desk. When the Leader reads what you typed and ends its turn with no
-      words, the server tells it at once with an <code>unanswered</code> event, and it answers. Inline code is
+      What the Leader says to you is for you, and it says it with its <code>tell_user</code> tool,
+      the only way it talks to you: a result, a question, where the work stands. What it sends is a
+      row on its panel, shown the moment it is sent, whole; its turn then ends in
+      <code>&lt;noop/&gt;</code>, and a turn with nothing in it for you is answered with
+      <code>&lt;noop/&gt;</code> alone and the panel shows nothing for it. A Worker's checkpoint
+      stays between the Leader and the Worker. A message says what happened; the status says only
+      what waits. When you ask where things stand, the Leader says it with <code>tell_user</code> in
+      that reply, then brings its status up to date and confirms it, and whatever it asks you to
+      choose from is in the message that asks, never in a list written earlier. Nothing on the
+      Leader's panel is held back until the turn ends: its words and its progress notes are rows the
+      moment it writes them, before its calls, between them and after the last one, as in Claude
+      Code's own terminal. Words it writes between its calls can come back from Claude's service as
+      a short summary of what it wrote; after such a turn the server tells the Leader that summary
+      (<code>summarized</code>), and it sends with <code>tell_user</code> whatever of it you should
+      read whole. When the Leader reads what you typed and ends its turn with no
+      <code>tell_user</code>, the server tells it at once with an <code>unanswered</code> event, and
+      it answers. A Worker's text before a call is held while the turn runs: when the turn ends it
+      is shown, as ordinary rows, only if nothing else the turn wrote was, and never when the turn
+      ends in <code>&lt;noop/&gt;</code>. The first text after a line of yours or an urgent message
+      came in during the turn shows at once. A Worker's answer is words in the reply, written once,
+      as the turn's last text after its calls, never before them and never only thinking or the
+      desk. Inline code is
       kept for a name, a path or a short command; quoted or proposed text is a blockquote, and
       longer code a fenced block.
     </p>
@@ -203,10 +213,11 @@
     <p>
       A Worker reaches the Leader with <code>message</code>, and only that way: what it says on
       its own panel lands there and nowhere else. Six tools go to every seat and one is the
-      Worker's own, <code>done</code>; the twelve that are the Leader's &mdash;
-      <code>confirm_status</code>, <code>stop_session</code>, <code>restart_session</code>, <code>stop_worker</code>,
+      Worker's own, <code>done</code>; the fifteen that are the Leader's &mdash;
+      <code>tell_user</code>, <code>confirm_status</code>, <code>stop_session</code>, <code>restart_session</code>, <code>stop_worker</code>,
       <code>restart_worker</code>, <code>park</code>, <code>hire</code>, <code>retire</code>,
-      <code>permission</code>, <code>remove_rule</code>, <code>settings</code>, <code>wake</code> &mdash; refuse a Worker in words, so a Worker that wants a rule
+      <code>permission</code>, <code>remove_rule</code>, <code>settings</code>, <code>wake</code>,
+      <code>peer</code>, <code>peer_send</code> &mdash; refuse a Worker in words, so a Worker that wants a rule
       proposes it to the Leader. When the task ships the Worker reports, writes its desk and calls
       <code>done</code>, with a one-line note if it likes; the Leader gives it the next thing or
       stops it. The desk stays, and <code>hire</code> on its name brings it back on the same desk
@@ -261,7 +272,10 @@
       It is how the User and the Leader see what everybody is on without opening every panel.
     </p>
     <p>
-      The Leader is told how big it has grown, and decides for itself what to do about it. Past
+      Every session starts with Claude Code's automatic compaction off, the idle one with it, so no
+      session goes on from a summary nobody here sees: it wraps up at the size ovai tells it, writes
+      its desk and hands over to a successor. The Leader is told how big it has grown, and decides
+      for itself what to do about it. Past
       200,000 tokens in a request the server sends it a <code>context</code> event carrying the size
       it passed and the size it wraps up at, and tells it again every 20,000 above that &mdash; once
       per size, never twice for the same one. Nothing is ended for it: it carries on, keeps its desk
@@ -305,15 +319,20 @@
       its Leader on <code>opus</code> and its Workers on <code>sonnet</code>. A model written as an
       alias, <code>opus</code> or <code>sonnet</code>, runs the newest model of that name the pinned
       Claude Code ships, so a newer model arrives with an update; a full id such as
-      <code>claude-opus-5-5</code> pins that one version.
+      <code>claude-opus-5-5</code> pins that one version. A Worker can have an advisor: ask the
+      Leader for one with the model, after a plus, <code>sonnet+opus</code> or
+      <code>haiku/low+sonnet</code>, a model that ranks at or above the Worker's own. Claude may
+      then consult that stronger model at key moments; while it waits for the answer, the Worker's
+      panel shows an <code>Asking the advisor</code> row, and the Leader's line says the same.
     </p>
     <p id="runs">
       Work that may outlast a session, an overnight sweep or a long build, is a run: a Worker starts
       it in its shell with <code>&lt;instance&gt;/bin/ovai run &lt;name&gt; -- &lt;command&gt;</code>.
       A run survives its Worker's stop, restart, idle close and quota stop, and a server stop,
       restart or update; a reboot ends it, and it is then told as lost. When it ends, the Worker that
-      started it is told, or the Leader when that Worker is not running; a parked room starts nobody
-      for it. Each run is a directory on its Worker's desk, <code>desks/&lt;Name&gt;/runs/&lt;run&gt;/</code>,
+      started it is told, within moments of the exit, or the Leader when that Worker is not running;
+      a parked room starts nobody for it. Each end names the start of the run it was for, so a run
+      started again under the same name is told of its own end too. Each run is a directory on its Worker's desk, <code>desks/&lt;Name&gt;/runs/&lt;run&gt;/</code>,
       with its command, its log and how it ended, and the Leader cannot retire a Worker with a run
       going or one whose end it has not been told. A seat has at most 8 runs going and a run is
       stopped after 24 hours (<code>runs.most</code>, <code>runs.hours</code>). When a run's command
@@ -324,8 +343,8 @@
     </p>
     <p id="wake">
       The Leader sets a wake-up with <code>wake</code>: a time, <code>hh:mm</code>, a date and time
-      or a usage window's reset, and a short reason. At that time the server starts the Leader, or
-      tells it when it is running. It sets one by itself when work waits on a time, or when asked
+      or a usage window's reset, and a short reason. At that time, on its minute, the server starts
+      the Leader, or tells it when it is running. It sets one by itself when work waits on a time, or when asked
       (&ldquo;pick this up at 9:30&rdquo;). There is one at a time, a message still starts the
       Leader sooner, and parking the room or a server stop cancels it. The line at the foot of the
       Leader's panel shows the wake-up and the seats with a run going.

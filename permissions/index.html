@@ -73,7 +73,7 @@
       instance is born allowing:
     </p>
     <ul>
-      <li>the instance's own tool server, so the nineteen tools cost one rule;</li>
+      <li>the instance's own tool server, so the twenty-two tools cost one rule;</li>
       <li>Claude Code's <code>AskUserQuestion</code>, a session asking you a question, which is a
         permission popup on its panel already;</li>
       <li>reading any file;</li>
@@ -138,8 +138,9 @@
   <section class="wrap prose">
     <h2 id="card">The permission popup</h2>
     <p id="auto">
-      Every seat starts in auto mode, as the Claude Code CLI does: the two bolt switches on the
-      Leader's head, one for the Leader and one for the Workers, are on whenever the server starts.
+      Every seat starts in auto mode, as the Claude Code CLI does: the two auto mode switches in
+      the Leader's settings sheet, one for the Leader and one for the Workers, are on whenever the
+      server starts.
       In auto, Claude Code's classifier settles a call no rule settles; a call it blocks is a row on
       the session's panel, and the session is told that a block is an answer, never something to
       spell another way. A switch turned off puts that role in Manual, where every such call asks
@@ -154,7 +155,12 @@
       before, and may block a git command that discards changes until the working tree has been
       checked. So a call can get the <code>Blocked by auto mode</code> row with an allow rule in
       place; ask the Leader for an <code>ask</code> rule to answer such calls on a popup instead.
-      That is Claude Code's own behaviour since 2.1.329, the version this release pins.
+      That is Claude Code's own behaviour since 2.1.329; this release pins 2.1.336. Every session
+      is told to delete in a Bash call of its own, <code>rm -rf</code> with each path written out in
+      full and nothing chained to it: a call like that is settled by the instance's
+      <code>rm</code> rule, so the classifier never judges it, while a delete inside a longer
+      command goes to the classifier whole, and it blocks deleting files that existed before the
+      session unless you named them.
     </p>
     <p>
       A call that asks stops the run and appears on that session's panel:

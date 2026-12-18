@@ -166,10 +166,18 @@
       prompts when more than one &mdash; a transcript, and a text box. Enter sends, Shift+Enter is
       a newline. The dot is green between turns, amber while a turn runs, red once the process is
       gone, grey on a Leader with no process. The Leader's head has no state word: its dot, the
-      line at the foot of its panel and the cards in it say it, and that line says
-      <code>Disconnected</code>, with every dot red and no state word on any head, while the page
-      has lost the server's stream. The head of the Leader's panel carries, after the model, the
-      version the server runs &mdash; <code>0.29.0</code>, or the eight characters of the commit on
+      line at the foot of its panel and the cards in it say it. While <code>ovai stop</code>, a
+      restart or an update shuts the server down, that line says so in amber &mdash;
+      <code>Shutting down. 3 sessions are writing their desks (up to 20 s).</code>, then how many
+      are still writing &mdash; and each panel's dot keeps showing what its session does, grey once
+      it has closed. Once the server has stopped it says when, and that every session wrote its
+      desk or which one was ended at the deadline with the time of the desk it had &mdash;
+      <code>Shut down at 13:08. Every session wrote its desk.</code> &mdash; then adds that
+      <code>ovai start</code> starts it again, and the page comes back on its own once it does. A
+      Worker that closed in the stop keeps a grey dot. A red <code>Disconnected</code>, with every
+      dot red and no state word on any head, means only a server lost with no stop: a crash, a
+      kill, or the network. The head of the Leader's panel carries, after the model, the
+      version the server runs &mdash; <code>0.30.0</code>, or the eight characters of the commit on
       a build of <code>main</code>, red when a newer release is out: hovering it names the release
       and its date, and a click asks, then stops the server, updates and starts it again &mdash; then the account's usage windows &mdash; the session
       window with the time to its reset, the weekly window over all models, and the weekly window
@@ -180,10 +188,10 @@
       buttons stay, however narrow the panel is. The first hides the messages between the Leader
       and the Workers, and one Worker's to another, from the Leader's panel; what you typed to a
       Worker stays, and a hidden row a click reaches is shown opened until it is folded. The second
-      hides the Leader's status. The third is <a href="#voice-mode">voice mode</a>'s speaker, there
-      only while dictation is on. The last, a gear, slides a settings sheet down over the rows:
+      hides the Leader's status. The third is <a href="#speech">Speech</a>'s speaker, there
+      whether dictation is on or off. The last, a gear, slides a settings sheet down over the rows:
       Look (light or dark), Notifications (the two notification switches), Voice (Dictation and
-      Voice mode), Sessions and Server, each a row with its icon, its name and one line of what it
+      Speech), Sessions and Server, each a row with its icon, its name and one line of what it
       does. The gear again, Esc, or a click outside slides it up. The two Sessions switches are
       Claude Code's auto mode, one for the Leader's session and one for the Workers', where a
       classifier settles a call no rule settles instead of a popup; both are on at every start, as
@@ -239,7 +247,12 @@
       same line. What is said in words is masked by shape alone, so &ldquo;public key: HTTP
       403&rdquo; reads as written. A
       tool line such as <code>Reading &hellip;</code> names a file inside the instance by its path from the instance directory
-      and any other file by its absolute path. Scrolled more than 80&nbsp;px above the newest row,
+      and any other file by its absolute path. The same call made several times in a row is one
+      line with a count, such as <code>Writing the desk ×3</code>, but only when they ended the
+      same way: a failed call is red, with the reason on hover, and a failed desk write and the
+      retry that worked are two lines. A file a row names that the page does not show itself, such
+      as a picture or a web page, opens in the desktop's own program for it, started without this
+      instance's variables, so leaving it open never holds back <code>ovai update</code>. Scrolled more than 80&nbsp;px above the newest row,
       any panel shows a pill that says <code>&darr; Latest</code>, and a click on it takes you to
       the newest row; on the Leader's panel it says <code>&darr; 2 new</code> once messages land
       below you, and it stands at the right of the bottom line, on a Worker's at the bottom right of
@@ -329,8 +342,9 @@
       reply links a diff view. The session turns your words into exact revisions, and its
       <code>diff</code> tool captures both sides of every file that differs, the working tree's
       uncommitted and untracked files included. The link, <code>/diff/&lt;id&gt;</code>, opens in a
-      tab of its own: one file at a time with the list of files beside it, side by side or unified,
-      three unchanged lines around each change and the rest folded, Next and Previous for changes
+      tab of its own: one file at a time with the list of files beside it, side by side or unified
+      (side by side, a file added or deleted whole is one panel across the width, numbered, green
+      or red), three unchanged lines around each change and the rest folded, Next and Previous for changes
       (<code>n</code> and <code>p</code>, or F7 and Shift+F7) and for files (<code>[</code> and
       <code>]</code>), word wrap on or off, and highlighting in the page's theme. The change Next
       lands on is put at the middle of the view, with an accent line on its first row; a change too
@@ -380,24 +394,32 @@
       Leader marked as voice, so it reads it as transcribed speech, and Whisper is given a glossary
       of the team's names, the projects and the words on the Leader's panel, to spell them.
     </p>
-    <p id="voice-mode">
-      Voice mode reads the Leader's answers aloud. The speaker on the Leader's head, or the Voice
-      mode switch in the settings sheet, turns it on and off (<code>voice.speak</code>); it needs
-      dictation on, and the speaker is away while that is off. In voice mode the Leader's answer to
-      you carries a spoken summary of one to four short sentences, sent with
-      <code>tell_user</code> beside its text, which the page reads aloud and never shows; a message
-      on the way carries one only for a question or a result. A row that has one carries a speaker
-      button that plays it again, a stop square while it is said, and the pill says
-      <code>Speaking...</code> while a summary sounds. Esc skips the summary being said, a second
-      Esc within two seconds stops them all, and starting a dictation stops it too. The Leader
-      never talks over you: while you dictate, a pause included, and while your words are turned
-      into text, a new summary is not played; your next line tells the Leader how many of its
-      summaries you did not hear, and its next answer covers what those were for, as things stand
-      after your words. The speech is made on this machine by Kokoro-82M, English only, in the
-      voice picked under the Voice mode switch: US or UK, female or male, and a step through the 28
-      voices by name, each heard at once in a short sample (<code>voice.speakVoice</code>,
-      <code>af_heart</code> unless picked). The first time voice mode is turned on it downloads
-      about 440&nbsp;MB (620&nbsp;MB on disk) beside dictation under
+    <p id="speech">
+      Speech reads the Leader's answers aloud: the Leader speaking to you, where dictation is you
+      speaking to the Leader. They are two features, each on or off whatever the other is. The
+      speaker on the Leader's head, or the Speech switch in the settings sheet, turns it on and off
+      (<code>voice.speak</code>); both are there with dictation off too. With Speech on the
+      Leader's turns are marked for it, and its answer to you carries a spoken summary of one to
+      four short sentences, sent with <code>tell_user</code> beside its text, which the page reads
+      aloud as it lands and never shows; a message on the way carries one only for a question or a
+      result. A row that has one carries a speaker button that plays it again, a stop square while
+      it is said, and the pill says <code>Speaking...</code> while a summary sounds. With Speech
+      off nothing plays by itself, but that button still plays its summary on a click once Speech
+      has been installed. Esc skips the summary being said, a second Esc within two seconds stops
+      them all, and starting a dictation stops it too. The Leader never talks over you: while you
+      type or dictate on its panel, what it sends you is not shown or said
+      (<a href="/reference/#quiet">the Leader kept quiet</a>), and while you dictate, a pause
+      included, and while your words are turned into text, a new summary is not played; your next
+      line tells the Leader how many of its summaries you did not hear, and its next answer covers
+      what those were for, as things stand after your words. Summaries that came while you were
+      away on another login of the same screen are said at your first click back, in the order
+      they came, each from its start. The speech is made on this machine by Kokoro-82M, English
+      only, in the voice picked under the Speech switch: US or UK, female or male, and a step
+      through the 28 voices by name, each heard at once in a short sample
+      (<code>voice.speakVoice</code>, <code>af_heart</code> unless picked). Before the first
+      switch-on, the speaker's hover and the switch's line say it installs local text-to-speech,
+      apart from dictation's install. The first time Speech is turned on it downloads
+      about 440&nbsp;MB (620&nbsp;MB on disk) under
       <code>~/.local/share/openovai/voice/</code>, every file checked against a sha256 ovai ships,
       the pill saying <code>Speech 1/4: runtime...</code> to <code>Speech 4/4: model 42%</code>.
       Its pinned packages are built for Linux, on x86_64 and arm64.
@@ -551,7 +573,7 @@
           <tr><td><code>write_desk</code></td><td>everyone</td><td>the header of the caller's own desk: title, status</td></tr>
           <tr><td><code>diff</code></td><td>everyone</td><td>capture both sides of every file that differs between two revisions, or in the working tree, and return the link to the <a href="#diff">diff view</a></td></tr>
           <tr><td><code>done</code></td><td>Worker</td><td>say the work is done, with a one-line note if it likes; the Leader decides whether it stops</td></tr>
-          <tr><td><code>tell_user</code></td><td>Leader</td><td>the only way the Leader talks to you: a row on its panel, word for word, shown the moment it is sent; in <a href="#voice-mode">voice mode</a> it also carries the spoken part the page reads aloud</td></tr>
+          <tr><td><code>tell_user</code></td><td>Leader</td><td>the only way the Leader talks to you: a row on its panel, word for word, shown the moment it is sent; with <a href="#speech">Speech</a> on it also carries the spoken part the page reads aloud; while you type or dictate on the Leader's panel it shows nothing and is kept, until your line is in or the typing has been quiet (<a href="/reference/#quiet">the Leader kept quiet</a>)</td></tr>
           <tr><td><code>confirm_status</code></td><td>Leader</td><td>say the Leader's <code>STATUS.md</code> is current: the panel shows it as it stands at the call, stamped with the call's time</td></tr>
           <tr><td><code>restart_session</code></td><td>Leader</td><td>end the Leader's own process and start a successor on the same desk</td></tr>
           <tr><td><code>stop_session</code></td><td>Leader</td><td>end the Leader's own process and its panel; the desk stays</td></tr>
@@ -560,8 +582,8 @@
           <tr><td><code>park</code></td><td>Leader</td><td>close every running Worker: each writes its desk and goes, by a deadline</td></tr>
           <tr><td><code>hire</code></td><td>Leader</td><td>start a Worker on a desk: a new name from the roster, or somebody who stopped, back on theirs</td></tr>
           <tr><td><code>retire</code></td><td>Leader</td><td>file a stopped Worker's desk under <code>archive/</code></td></tr>
-          <tr><td><code>permission</code></td><td>Leader</td><td>settle one rule for the whole instance, on a permission popup you answer; a rule already held is moved by the press</td></tr>
-          <tr><td><code>remove_rule</code></td><td>Leader</td><td>ask for one held rule to be taken out, on a popup you answer Remove or Keep</td></tr>
+          <tr><td><code>permission</code></td><td>Leader</td><td>settle one rule for the whole instance, on a permission popup you answer; a rule already held is moved by the press. With <code>for</code>, allow one rule for one Worker's task alone, after auto mode blocked that Worker's call</td></tr>
+          <tr><td><code>remove_rule</code></td><td>Leader</td><td>ask for one held rule to be taken out, on a popup you answer Remove or Keep; one of a Worker's own rules is taken out with no popup</td></tr>
           <tr><td><code>settings</code></td><td>Leader</td><td>list every setting of <code>openovai.json</code> as the server holds it, or write a checked change on your words and apply it at once, a model from each seat's next start</td></tr>
           <tr><td><code>wake</code></td><td>Leader</td><td>be started, or told, at a time: <code>hh:mm</code>, a date and time, or a quota window's reset, with a short reason; one at a time, forgotten by a park or a server stop</td></tr>
           <tr><td><code>peer</code></td><td>Leader</td><td>the <a href="#peers">peers</a>: list them and the listener, pair with another ovai, open a pairing window for a program, turn the listener on or off, change a peer's wake or limits, block, unblock or remove one; whatever widens is a card you answer</td></tr>
@@ -615,6 +637,15 @@
       <code>ovai peer</code> in a terminal lists the peers and the listener, and blocks or removes a
       peer; nothing in a terminal widens one. A program of your own pairs the way ovai does, with the
       library ovai uses itself: <code>import { createPeers } from "@openovai/ovai/peer"</code>.
+    </p>
+    <p>
+      A connection reset, a refused call or an ovai that does not answer in time, as after the
+      machine wakes or the network changes, usually clears within seconds, and is not a row: the
+      instance keeps trying. Only when there has been no working contact with a peer for 5 minutes
+      does the Leader's panel say it, once &mdash; <code>Collecting from the peer luna has failed
+      since 08:01: &hellip;</code> &mdash; and once more when it works again. Messages from a peer
+      held at the other end by this instance's own limits follow the same rule. The 5 minutes is
+      <code>peers.quiet</code>; ask the Leader to change it, and <code>0</code> says trouble at once.
     </p>
   </section>
 
@@ -702,7 +733,13 @@ park           you said this is it for the day; or ovai stop, or any signal to t
       failing mid-work. A Worker on that window is interrupted and closed, with
       <code>interrupted="true"</code>: do not resume, write your desk; it has 5 minutes for it. The
       Leader is told once and not interrupted. A message to a held seat answers at once that it is
-      held, and the page says which window and when it resets. At the reset the Leader is sent
+      held, and the page says which window and when it resets &mdash; <code>Limit exhausted (5-hour
+      window), reset at 18:40, the message from Paul is waiting</code> &mdash; once per window for
+      each sender, however many it sends, a peer in a lively chat included; your own line gets its
+      row every time, and every message is still delivered after the reset, in order. A message held
+      for a Worker the window closed waits for that Worker's next start on its desk and goes in
+      first; it goes back to its sender only if the desk is filed away or the server stops first.
+      At the reset the Leader is sent
       <code>quota-reset</code>, which starts it when it was stopped; held frames are released the
       Leader's first, then the Workers', each in the order they arrived, and the Leader brings the
       Workers back on their desks. An event released to a Leader that ends before reading it is

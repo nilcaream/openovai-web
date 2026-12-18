@@ -111,6 +111,14 @@
         command out of endless ones, so none is added. The rest of <code>.local/</code> stays
         readable, since Claude Code keeps large tool results and skills there for a session to
         read;</li>
+      <li>to the tools that write files, ovai's own code, <code>Edit(/lib/**)</code> and
+        <code>Edit(/bin/**)</code>: it runs at the next start and an update replaces it, so no work
+        belongs there, and a write is refused with "File is in a directory that is denied by your
+        permission settings." This keeps a file tool's slip out of the code, nothing more: a shell
+        command still reaches both, and <code>plugins/</code>, <code>.local/plugins/</code>,
+        <code>.mcp.json</code> and a checkout of ovai under <code>projects/</code> stay writable,
+        so sessions can still write ovai plugins. An instance updated from an older version is
+        asked for each once, on a popup on the Leader's panel with Deny and Ignore;</li>
       <li><code>git push</code>, <code>sudo</code> and <code>ssh</code>: a push is yours, and a
         refusal wins over the <code>git</code> rule that would let it through, in either mode and
         inside a chain of commands too.</li>
@@ -142,8 +150,17 @@
       the Leader's settings sheet, one for the Leader and one for the Workers, are on whenever the
       server starts.
       In auto, Claude Code's classifier settles a call no rule settles; a call it blocks is a row on
-      the session's panel, and the session is told that a block is an answer, never something to
-      spell another way. A switch turned off puts that role in Manual, where every such call asks
+      the session's panel. A block never ends a task: the session says what was blocked, the call
+      exactly as it made it, and why the task needs it, goes on with what does not wait on it, and
+      takes the call up again once a rule allows it &mdash; never spelling it another way to get it
+      past, and never dropping the step. When a Worker's call is blocked, the server tells the
+      Leader, with the whole call, and the Leader asks you for a
+      <a href="#seat-rules">rule for that Worker alone</a>. A call the classifier could not judge,
+      because its check was unavailable, is no block: the Leader is not told, and the session does
+      what the answer says about trying again. Claude Code itself would end the session's whole run
+      with an error there; ovai sets <code>CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR</code> for
+      every session, so the call comes back blocked and the session goes on, and a value of it set
+      in the shell the server starts from stands. A switch turned off puts that role in Manual, where every such call asks
       on a popup, until the server stops; nothing about the switches is saved. Deny rules refuse what
       they name in either mode, and ask rules and Claude Code's protected paths raise a popup in
       either mode. The classifier's calls count toward usage the way they do in the CLI.
@@ -155,7 +172,7 @@
       before, and may block a git command that discards changes until the working tree has been
       checked. So a call can get the <code>Blocked by auto mode</code> row with an allow rule in
       place; ask the Leader for an <code>ask</code> rule to answer such calls on a popup instead.
-      That is Claude Code's own behaviour since 2.1.329; this release pins 2.1.336. Every session
+      That is Claude Code's own behaviour since 2.1.329; this release pins 2.1.352. Every session
       is told to delete in a Bash call of its own, <code>rm -rf</code> with each path written out in
       full and nothing chained to it: a call like that is settled by the instance's
       <code>rm</code> rule, so the classifier never judges it, while a delete inside a longer
@@ -310,6 +327,28 @@
       <code>Bash(npm:*)</code>, as Claude Code reads it: settling one spelling takes the other out of
       the other lists.
     </p>
+    <p id="seat-rules">
+      A rule can also be for one Worker alone. When auto mode blocks a Worker's call, the Leader
+      calls <code>permission</code> with <code>for</code> and that Worker's name, asking for the
+      narrowest rule that allows the call: one popup headed <code>Caream asks you to allow a rule
+      for Paul alone</code>, with the rule, Paul's task (the title of Paul's desk) and the Leader's
+      reason, and two buttons, <b>Allow</b> and <b>Deny</b>. Allow writes the rule in
+      <code>.claude/seat-rules.json</code>, never in <code>.claude/settings.json</code>, so no other
+      session gets it, and <code>.claude/allowed.md</code> gets its line with whose it is. The
+      Worker has it at its next call and again every time it starts, so a restart of the Worker or
+      of ovai keeps it; it settles the call before auto mode's classifier, as any rule does. After
+      Allow the Leader tells the Worker to go on; after Deny, that the step is not to be done and
+      why. The Leader takes it out with <code>remove_rule</code> and <code>for</code> when the task
+      is over, with no popup, and a Worker's rules go, with any popup still open for one, when its
+      desk is retired. The Leader's listing of the rules shows each Worker's own under its name. A
+      rule the instance denies or asks about is not given to one Worker: that list wins, and the
+      Leader is told so.
+    </p>
+    <figure class="shot">
+      <a class="light" href="/media/media-20.png"><img src="/media/media-20.png" width="1084" height="1072" alt=""></a>
+      <a class="dark" href="/media/media-20-dark.png"><img src="/media/media-20-dark.png" width="1084" height="1072" alt=""></a>
+      <figcaption>a rule for one Worker: the rule, the Worker's task, the reason, Allow / Deny</figcaption>
+    </figure>
     <p id="remove">
       To take a rule out, say so to the Leader: it calls <code>remove_rule</code> with the rule and
       why, and its panel shows a removal popup &mdash; the rule, the list that holds it, the

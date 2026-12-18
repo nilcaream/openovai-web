@@ -210,6 +210,15 @@
       no rule's to allow &mdash; the classifier's to judge in auto mode, a permission popup for you
       in Manual.
     </p>
+    <p id="blocked">
+      A call auto mode blocks never ends a Worker's task. The Worker tells the Leader at once what
+      was blocked, the call exactly as it made it, and why the task needs it, goes on with what
+      does not wait on it, and takes the call up again once a rule allows it. The server tells the
+      Leader too, with the whole call, whatever the Worker says, and the Leader asks you on a popup
+      for the narrowest rule that allows it, <a href="/permissions/#seat-rules">for that Worker
+      alone</a>; after Allow the Worker goes on, after Deny it leaves that step. When the task is
+      over the Leader takes the rule out, and a Worker's rules go when its desk is retired.
+    </p>
     <p>
       A Worker reaches the Leader with <code>message</code>, and only that way: what it says on
       its own panel lands there and nowhere else. Six tools go to every seat and one is the
